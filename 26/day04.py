@@ -45,13 +45,11 @@ class BarcodeWrapper:
         """Wrap the sequence over itself - compare the values of overlapping items
         """
         ninst = self.l
-        mid = (self.l//2)
-        even = self.l % 2 == 0
-        ixrange = list(range(0, mid + (-1 if even else 0))) + list(range(mid-1, -1, -1))
         # try all possible wrapping indicies iw
         # iw represents where the tail of the sequence has wrapped from
         for ittr, iw in enumerate(range(-1, -self.l, -1)):
-            for ix in range(0, ixrange[-iw-1]+1):
+            # only check columns of the wrapped grid (width self.l + iw) with 2+ marks;
+            for ix in range(min(-iw, self.l + iw)):
                 # get idxs that define the overlap
                 iws = list(range(ix, self.l, self.l + iw))
                 vset = set(self.s[i] for i in iws) - set('?')
@@ -63,6 +61,18 @@ class BarcodeWrapper:
                 ninst = self.l + iw
 
         return ninst
+
+    def _wraps_at(self, w: int) -> bool:
+        """True if every column of s wrapped to width w holds at most one symbol (ignoring '?')."""
+        overlap = min(w, self.l - w)   # only these columns have 2+ marks
+        return all(len(set(self.s[ix::w]) - {'?'}) < 2 for ix in range(overlap))
+
+    def get_min_instructions_better(self):
+        """Better approach than one used for solutions - start from increasing width of overlap"""
+        for w in range(1, self.l):
+            if self._wraps_at(w):
+                return w
+        return self.l
 
 
 @aoc.part
