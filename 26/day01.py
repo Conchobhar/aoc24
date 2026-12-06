@@ -56,7 +56,6 @@ def part2(data) -> int:
     cs = defaultdict(lambda: 0)
     for di, x in enumerate(data):
         cs[x] += 1
-        c = cs[x]
     ts = sorted(cs.items(), key=lambda x:x[1])[0:3]
     answer = math.prod([x for x,c in ts])
     return answer
